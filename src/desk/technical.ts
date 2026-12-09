@@ -89,7 +89,7 @@ export function technical(catalogue: unknown, match: MatchView) {
       a.team.localeCompare(b.team)||a.player.localeCompare(b.player)) };
 }
 
-export function scoreAt(report: LedgerReport, match: string, value: number) {
+export function scoreAt(report: { matches: MatchView[] }, match: string, value: number) {
   const source = report.matches.find(row=>row.fixture===match);
   if (!source) {
     throw new MatchError('not-found',`match ${match} does not have a report`);

@@ -3,6 +3,7 @@ import { decodeMatch } from '../bundle/match.js';
 import { digest, int, key, MatchError } from '../bundle/wire.js';
 import { parseLeague } from '../competition/register.js';
 import { audit, type LedgerReport } from './ledger.js';
+import type { ArchiveCatalog } from '../bundle/catalog.js';
 
 interface MatchCopy {
   fixture:string;
@@ -11,6 +12,29 @@ interface MatchCopy {
   checksum:string;
   bytes:number;
   appearances:number;
+}
+
+/** 目录视角的已归档比赛清单：元数据全部来自目录，不读取任何比赛字节。 */
+export function catalogManifest(catalog: ArchiveCatalog): {
+  archive: string | null;
+  catalog: string;
+  catalogueFingerprint: string;
+  packets: MatchCopy[];
+} {
+  const packets: MatchCopy[] = catalog.entries.map(entry => ({
+    fixture: entry.fixture,
+    recorder: entry.recorder,
+    serial: entry.serial,
+    checksum: entry.digest,
+    bytes: entry.length,
+    appearances: entry.appearances,
+  })).sort((a,b)=>a.fixture.localeCompare(b.fixture)||a.checksum.localeCompare(b.checksum));
+  return {
+    archive: catalog.archive.fingerprint,
+    catalog: catalog.checksum,
+    catalogueFingerprint: digest(JSON.stringify(catalog.league)).toString('hex'),
+    packets,
+  };
 }
 
 export function manifest(catalogue:unknown, files:Buffer[]): { catalogueFingerprint:string; packets:MatchCopy[] } {

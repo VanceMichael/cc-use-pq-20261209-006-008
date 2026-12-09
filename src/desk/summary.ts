@@ -108,7 +108,7 @@ interface Progression {
   duration:number;
 }
 
-export function leadWindows(report:LedgerReport,catalogue:unknown,fixtureValue:string) {
+export function leadWindows(report: { matches: MatchView[] },catalogue:unknown,fixtureValue:string) {
   const league=parseLeague(catalogue);
   const fixture=fixtureFor(league,key(fixtureValue,'fixture'));
   const match=report.matches.find(row=>row.fixture===fixture.id);

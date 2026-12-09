@@ -44,7 +44,12 @@ export function audit(catalogue: unknown, packets: Buffer[]) {
 
 export type LedgerReport = ReturnType<typeof audit>;
 
-export function matchTimeline(report: LedgerReport, id: string, after: number, upto: number) {
+export interface MatchIndex {
+  matches: MatchView[];
+  fingerprint?: string;
+}
+
+export function matchTimeline(report: MatchIndex, id: string, after: number, upto: number) {
   const match = report.matches.find(m=>m.fixture===id);
   if (!match) {
     throw new MatchError('not-found',`match ${id} has no admitted bundle`);
